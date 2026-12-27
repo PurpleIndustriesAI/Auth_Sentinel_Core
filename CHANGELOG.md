@@ -1,5 +1,11 @@
 # Changelog
 
+## Development
+
+* Keep decisions visible on a single small display while request details scroll.
+* Discover known AI rule locations and configure selected tools or explicit workspaces.
+* Save Show Toast Notifications in the tray menu and display app, site and executable path values without redundant headers.
+
 ## 1.4.1 (2026-12-27)
 
 - Fixed: a request with an attached file, and the installer's own check, failed when the asking tool was started from

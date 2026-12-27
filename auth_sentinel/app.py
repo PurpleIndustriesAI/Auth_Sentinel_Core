@@ -408,7 +408,7 @@ class AuthSentinelApp:
         bar = tk.Frame(self.root, bg=BG_CARD, bd=1, relief=tk.SOLID, padx=16, pady=8)
         bar.pack(fill=tk.X, side=tk.BOTTOM)
 
-        self.var_notify = tk.BooleanVar(value=self.settings.get("notify", True))
+        self.var_toast = tk.BooleanVar(value=store.toast_enabled(self.settings))
         self.var_hud_overlay = tk.BooleanVar(value=self.settings.get("hud_overlay", False))
         self.var_autostart = tk.BooleanVar(value=autostart.is_enabled())
         self.var_hello = tk.BooleanVar(value=self.settings.get("watch_webauthn", True))
@@ -416,9 +416,9 @@ class AuthSentinelApp:
 
         cb_notify = tk.Checkbutton(
             bar,
-            text="Toast Notifications",
-            variable=self.var_notify,
-            command=self._on_toggle_setting,
+            text="Show Toast Notifications",
+            variable=self.var_toast,
+            command=self._on_toggle_toast,
             bg=BG_CARD,
             fg=TEXT_PRIMARY,
             selectcolor=BG_DARK,
@@ -494,11 +494,25 @@ class AuthSentinelApp:
         lbl_foot.pack(side=tk.RIGHT, padx=4)
 
     def _on_toggle_setting(self) -> None:
-        self.settings["notify"] = self.var_notify.get()
         self.settings["hud_overlay"] = self.var_hud_overlay.get()
         self.settings["watch_webauthn"] = self.var_hello.get()
         self.settings["watch_uac"] = self.var_uac.get()
         store.save_settings(self.settings)
+
+    def _on_toggle_toast(self) -> None:
+        settings = store.load_settings()
+        settings["toast_notifications"] = self.var_toast.get()
+        store.save_settings(settings)
+        self.settings.update(settings)
+        if getattr(self, "tray_icon", None):
+            self.tray_icon.update_menu()
+
+    def _toggle_tray_toast(self, _icon, _item) -> None:
+        self.root.after(0, self._apply_tray_toast)
+
+    def _apply_tray_toast(self) -> None:
+        self.var_toast.set(not store.toast_enabled(store.load_settings()))
+        self._on_toggle_toast()
 
     def _on_toggle_autostart(self) -> None:
         autostart.set_enabled(self.var_autostart.get())
@@ -521,6 +535,8 @@ class AuthSentinelApp:
 
             menu = pystray.Menu(
                 pystray.MenuItem("Show AuthSentinel", lambda: self.show_window()),
+                pystray.MenuItem("Show Toast Notifications", self._toggle_tray_toast,
+                                 checked=lambda _item: store.toast_enabled(self.settings)),
                 pystray.MenuItem("Pause Monitoring", self._toggle_pause, checked=lambda i: getattr(self, "monitoring_paused", False)),
                 pystray.MenuItem("Floating HUD Popup", self._toggle_hud_overlay, checked=lambda i: self.settings.get("hud_overlay", False)),
                 pystray.MenuItem("Start with System", self._toggle_autostart, checked=lambda i: autostart.is_enabled()),
@@ -555,7 +571,7 @@ class AuthSentinelApp:
 
     def hide_to_tray(self) -> None:
         self.root.withdraw()
-        if hasattr(self, "tray_icon") and self.tray_icon:
+        if getattr(self, "tray_icon", None) and store.toast_enabled(store.load_settings()):
             try:
                 self.tray_icon.notify("AuthSentinel is guarding approvals in the background.", "Minimized to Tray")
             except Exception:

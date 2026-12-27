@@ -69,3 +69,7 @@ uses the window that is already open.
 
 Requests are kept in `%USERPROFILE%\.authsentinel\approvals`. It is not in LocalAppData, because apps from the Microsoft
 Store see a private copy of that folder and the approved script would not find the request.
+
+## Discovery, display and notification settings
+
+See the [setup and security guide](security_setup.md) for agent inventory, scoped rule assignment and single display validation. An optional tray toast can be hidden independently of the native approval window.

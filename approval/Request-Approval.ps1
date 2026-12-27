@@ -202,6 +202,25 @@ function Get-Code($Report) { switch ($Report.state) { 'done' {0} 'failed' {1} 'u
 # A side screen when there is one, so the window never covers what the person is doing on the main screen.
 function Get-Place([object[]]$Screens) { $side=@($Screens | Where-Object { !$_.Primary }); if ($side.Count) { $side[0] } else { @($Screens)[0] } }
 
+function Get-ApprovalBounds($Area, [int]$Width, [int]$Height) {
+    $width = [Math]::Min($Width, $Area.Width)
+    $height = [Math]::Min($Height, $Area.Height)
+    return [pscustomobject]@{
+        X = $Area.Left + [int](($Area.Width - $width) / 2)
+        Y = $Area.Top + [int](($Area.Height - $height) / 2)
+        Width = $width
+        Height = $height
+    }
+}
+
+function Set-ApprovalPanels($Form, $Scroll, $Buttons) {
+    $Scroll.Dock = 'Fill'
+    $Scroll.AutoScroll = $true
+    $Buttons.Dock = 'Bottom'
+    $Form.Controls.Add($Scroll)
+    $Form.Controls.Add($Buttons)
+}
+
 function Show-Window([string]$Id) {
     $dir=Get-Folder $Id; $q=Read-Json "$dir\request.json"
     Set-State $Id 'waiting'
@@ -217,10 +236,18 @@ function Show-Window([string]$Id) {
     $dark=&$c '#0d1117'; $card=&$c '#161b22'; $line=&$c '#30363d'; $fg=&$c '#f0f6fc'; $dim=&$c '#8b949e'; $blue=&$c '#58a6ff'; $green=&$c '#238636'; $yellow=&$c '#d29922'
     $f=New-Object AS.QuietForm
     $f.Text="AuthSentinel - approval $Id"; $f.StartPosition='Manual'; $f.FormBorderStyle='FixedDialog'; $f.MaximizeBox=$false
-    $f.BackColor=$dark; $f.ForeColor=$fg; $f.AutoSize=$true; $f.AutoSizeMode='GrowAndShrink'; $f.KeyPreview=$true
+    $f.BackColor=$dark; $f.ForeColor=$fg; $f.AutoScaleMode='None'; $f.KeyPreview=$true
+    $area=(Get-Place ([Windows.Forms.Screen]::AllScreens)).WorkingArea
+    $maxWidth=[Math]::Min((Px 680),$area.Width)
+    $f.Width=$maxWidth
     $ico=Join-Path $PSScriptRoot 'auth-sentinel.ico'; if (Test-Path -LiteralPath $ico) { $f.Icon=New-Object Drawing.Icon $ico }
-    $p=New-Object Windows.Forms.FlowLayoutPanel; $p.FlowDirection='TopDown'; $p.WrapContents=$false; $p.AutoSize=$true; $p.AutoSizeMode='GrowAndShrink'; $p.Padding=New-Object Windows.Forms.Padding (Px 22)
-    $wide=Px 600
+    $p=New-Object Windows.Forms.FlowLayoutPanel; $p.FlowDirection='TopDown'; $p.WrapContents=$false; $p.AutoSize=$true; $p.AutoSizeMode='GrowAndShrink'
+    $pad=Px 18
+    $p.Padding=New-Object Windows.Forms.Padding $pad
+    $wide=[Math]::Max(1,$f.ClientSize.Width-2*$pad-[Windows.Forms.SystemInformation]::VerticalScrollBarWidth)
+    $p.MaximumSize=New-Object Drawing.Size ($wide+2*$pad),0
+    $scroll=New-Object Windows.Forms.Panel
+    $scroll.Controls.Add($p)
     $add={ param($text,$size,$color,$bold,$top)
         $l=New-Object Windows.Forms.Label; $l.UseMnemonic=$false; $l.AutoSize=$true; $l.MaximumSize=New-Object Drawing.Size $wide,0
         $l.Font=New-Object Drawing.Font 'Segoe UI',$size,([Drawing.FontStyle]$(if ($bold) {'Bold'} else {'Regular'})); $l.ForeColor=$color; $l.Text=$text
@@ -242,13 +269,15 @@ function Show-Window([string]$Id) {
     }
     $link=New-Object Windows.Forms.Button; $link.Text='Show the exact script'; $link.AutoSize=$true; $link.AutoSizeMode='GrowAndShrink'; $link.FlatStyle='Flat'; $link.FlatAppearance.BorderSize=0; $link.ForeColor=$blue; $link.Cursor='Hand'
     $link.Font=New-Object Drawing.Font 'Segoe UI',10,([Drawing.FontStyle]'Underline'); $link.Margin=New-Object Windows.Forms.Padding 0,(Px 10),0,0
-    $link.Add_Click({ $box.Visible=!$box.Visible; $link.Text=if ($box.Visible) {'Hide the exact script'} else {'Show the exact script'}; $f.PerformLayout(); $a=[Windows.Forms.Screen]::FromControl($f).WorkingArea; $f.Top=[Math]::Max($a.Top,[Math]::Min($f.Top,$a.Bottom-$f.Height)) })
+    $link.Add_Click({ $box.Visible=!$box.Visible; $link.Text=if ($box.Visible) {'Hide the exact script'} else {'Show the exact script'}; $p.PerformLayout(); if ($box.Visible) { $scroll.ScrollControlIntoView($box) } })
     $p.Controls.Add($link); $p.Controls.Add($box)
     $note=&$add "After Continue, Windows asks for `"Windows PowerShell`". Under `"Show more details`" it must say $Id. If Windows ever asks and no window like this came first, choose No." 10 $yellow $false 14
-    $row=New-Object Windows.Forms.FlowLayoutPanel; $row.FlowDirection='RightToLeft'; $row.Width=$wide; $row.Height=Px 56; $row.Margin=New-Object Windows.Forms.Padding 0,(Px 14),0,0
-    $btn={ param($text,$back,$w) $b=New-Object Windows.Forms.Button; $b.Text=$text; $b.Size=New-Object Drawing.Size (Px $w),(Px 46); $b.FlatStyle='Flat'; $b.FlatAppearance.BorderColor=$line; $b.BackColor=$back; $b.ForeColor=$fg; $b.Font=New-Object Drawing.Font 'Segoe UI',12; $row.Controls.Add($b); $b }
-    $go=&$btn 'Continue' $green 170; $later=&$btn 'Not now' $card 130; $no=&$btn 'Decline' $card 130
-    $p.Controls.Add($row); $f.Controls.Add($p)
+    $row=New-Object Windows.Forms.FlowLayoutPanel; $row.FlowDirection='RightToLeft'; $row.WrapContents=$false
+    $row.Height=Px 60; $row.Padding=New-Object Windows.Forms.Padding (Px 4)
+    $buttonWidth=[Math]::Max(1,[Math]::Min((Px 148),[Math]::Floor(($f.ClientSize.Width-(Px 32))/3)))
+    $btn={ param($text,$back,$w) $b=New-Object Windows.Forms.Button; $b.Text=$text; $b.Size=New-Object Drawing.Size $w,(Px 46); $b.FlatStyle='Flat'; $b.FlatAppearance.BorderColor=$line; $b.BackColor=$back; $b.ForeColor=$fg; $b.Font=New-Object Drawing.Font 'Segoe UI',12; $row.Controls.Add($b); $b }
+    $go=&$btn 'Continue' $green $buttonWidth; $later=&$btn 'Not now' $card $buttonWidth; $no=&$btn 'Decline' $card $buttonWidth
+    Set-ApprovalPanels $f $scroll $row
     $script:end='not_now'; $script:proc=$null; $f.CancelButton=$later
     if (!$intact) { $go.Enabled=$false; $note.Text='The request changed after it was made, so it cannot run.' ; $script:end='error' }
     $no.Add_Click({ $script:end='declined'; $f.Close() }); $later.Add_Click({ $f.Close() })
@@ -265,9 +294,10 @@ function Show-Window([string]$Id) {
             $go.Enabled=$true; $later.Enabled=$true; $no.Enabled=$true
         }
     })
-    $area=(Get-Place ([Windows.Forms.Screen]::AllScreens)).WorkingArea; $f.ActiveControl=$later
-    $f.Location=New-Object Drawing.Point ($area.Left+40),($area.Top+40)
-    $f.Add_Load({ $f.Location=New-Object Drawing.Point ([Math]::Max($area.Left,$area.Left+($area.Width-$f.Width)/2)),([Math]::Max($area.Top,$area.Top+($area.Height-$f.Height)/2)) })
+    $f.ActiveControl=$later
+    $preferredHeight=$p.GetPreferredSize([Drawing.Size]::Empty).Height+$row.Height+($f.Height-$f.ClientSize.Height)
+    $bounds=Get-ApprovalBounds $area $maxWidth ([Math]::Max((Px 230),$preferredHeight))
+    $f.SetBounds($bounds.X,$bounds.Y,$bounds.Width,$bounds.Height)
     $f.Add_Shown({ $on=1; [void][AS.Native]::DwmSetWindowAttribute($f.Handle,20,[ref]$on,4) })
     [Windows.Forms.Application]::Run($f)
     if ($script:end -ne 'running') { Set-State $Id $script:end $(if ($intact) {@{}} else {@{error='The request changed after it was made. Nothing was run.'}}); return }
