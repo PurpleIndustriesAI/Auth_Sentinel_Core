@@ -1,0 +1,417 @@
+{
+  "schema": 1,
+  "title": "Auth Sentinel Core index",
+  "description": "A window that explains every administrator request before Windows asks, and a monitor for authorization prompts.",
+  "categories": [
+    {
+      "id": "product",
+      "title": "Product",
+      "summary": "The code that is shipped or run."
+    },
+    {
+      "id": "tooling",
+      "title": "Tooling",
+      "summary": "Scripts and tools used to build, check and run the product."
+    },
+    {
+      "id": "tests",
+      "title": "Tests",
+      "summary": "Automated checks."
+    },
+    {
+      "id": "docs",
+      "title": "Documentation",
+      "summary": "Guides, notes, specs and changelogs."
+    },
+    {
+      "id": "assets",
+      "title": "Assets and data",
+      "summary": "Images, samples, fixtures and other data files."
+    },
+    {
+      "id": "repository",
+      "title": "Repository",
+      "summary": "Settings of the repository itself."
+    },
+    {
+      "id": "archive",
+      "title": "Archive",
+      "summary": "Old material kept for reference."
+    }
+  ],
+  "entries": [
+    {
+      "path": ".gitattributes",
+      "title": "Git file settings",
+      "category": "repository",
+      "tags": [
+        "repository"
+      ],
+      "status": "active",
+      "summary": "Keeps the approval files byte for byte the same on every computer."
+    },
+    {
+      "path": ".github/",
+      "title": "GitHub settings",
+      "category": "repository",
+      "tags": [
+        "yaml",
+        "repository"
+      ],
+      "status": "active",
+      "summary": "Workflows, templates and other GitHub settings."
+    },
+    {
+      "path": ".gitignore",
+      "title": "Git ignore list",
+      "category": "repository",
+      "tags": [
+        "repository"
+      ],
+      "status": "active",
+      "summary": "Files git leaves out of the repository."
+    },
+    {
+      "path": "approval/",
+      "title": "The standard approval window",
+      "category": "product",
+      "tags": [
+        "powershell",
+        "uac",
+        "security"
+      ],
+      "status": "active",
+      "summary": "The window every AI tool uses before Windows asks for administrator rights, its installer and the rule for the tools."
+    },
+    {
+      "path": "assets/",
+      "title": "App icons",
+      "category": "assets",
+      "tags": [
+        "image",
+        "assets"
+      ],
+      "status": "active",
+      "summary": "The AuthSentinel icon as ico and png."
+    },
+    {
+      "path": "auth_sentinel/",
+      "title": "AuthSentinel app",
+      "category": "product",
+      "tags": [
+        "python",
+        "product"
+      ],
+      "status": "active",
+      "summary": "The Python app: prompt monitor, tray, audit log, agent and MCP interfaces."
+    },
+    {
+      "path": "AuthSentinel.pyw",
+      "title": "Start file without a console",
+      "category": "product",
+      "tags": [
+        "product"
+      ],
+      "status": "active",
+      "summary": "Opens the app."
+    },
+    {
+      "path": "AuthSentinel.spec",
+      "title": "PyInstaller recipe",
+      "category": "product",
+      "tags": [
+        "product"
+      ],
+      "status": "active",
+      "summary": "How the Windows program is built."
+    },
+    {
+      "path": "CHANGELOG.md",
+      "title": "Changelog",
+      "category": "docs",
+      "tags": [
+        "releases"
+      ],
+      "status": "active",
+      "summary": "What changed in each version."
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "title": "Contributing",
+      "category": "docs",
+      "tags": [
+        "contributing",
+        "tests"
+      ],
+      "status": "active",
+      "summary": "How to report a problem, change something and run the tests."
+    },
+    {
+      "path": "docs/",
+      "title": "Documentation",
+      "category": "docs",
+      "tags": [
+        "markdown",
+        "html",
+        "docs"
+      ],
+      "status": "active",
+      "summary": "Guides for the approval window and the monitor, and the comparison."
+    },
+    {
+      "path": "docs/app_registration.md",
+      "title": "Local app declarations",
+      "category": "docs",
+      "tags": [
+        "markdown",
+        "docs"
+      ],
+      "status": "active",
+      "summary": "How an app can describe itself to the monitor. Shown as an unverified self report."
+    },
+    {
+      "path": "docs/approval_window.md",
+      "title": "Approval window guide",
+      "category": "docs",
+      "tags": [
+        "markdown",
+        "docs",
+        "uac"
+      ],
+      "status": "active",
+      "summary": "Install, uninstall, answers for the asking tool, what is protected and what is not."
+    },
+    {
+      "path": "docs/catalog.json",
+      "title": "Catalog",
+      "category": "docs",
+      "tags": [
+        "toc",
+        "generated"
+      ],
+      "status": "active",
+      "summary": "One entry per file or folder. The source of INDEX.html and MINDMAP.html."
+    },
+    {
+      "path": "docs/comparison.md",
+      "title": "Comparison",
+      "category": "docs",
+      "tags": [
+        "uac",
+        "sudo",
+        "gsudo"
+      ],
+      "status": "active",
+      "summary": "Next to plain UAC, sudo for Windows and gsudo, and when it is not needed."
+    },
+    {
+      "path": "docs/images/",
+      "title": "Pictures",
+      "category": "docs",
+      "tags": [
+        "screenshots"
+      ],
+      "status": "active",
+      "summary": "The approval window, plain and with the script view open."
+    },
+    {
+      "path": "docs/monitor.md",
+      "title": "Monitor guide",
+      "category": "docs",
+      "tags": [
+        "monitor",
+        "passkey",
+        "mcp"
+      ],
+      "status": "active",
+      "summary": "Install, what it notices, commands, privacy and limits."
+    },
+    {
+      "path": "hermes.json",
+      "title": "Hermes",
+      "category": "repository",
+      "tags": [
+        "json",
+        "repository"
+      ],
+      "status": "active",
+      "summary": "Real-time security watchdog for Windows Hello, passkeys, UAC elevation, and Credential Broker requests."
+    },
+    {
+      "path": "INDEX.html",
+      "title": "Table of contents",
+      "category": "docs",
+      "tags": [
+        "toc",
+        "generated"
+      ],
+      "status": "active",
+      "summary": "Searchable table of contents. Generated; do not edit by hand."
+    },
+    {
+      "path": "integrations/",
+      "title": "Agent integrations",
+      "category": "product",
+      "tags": [
+        "powershell",
+        "markdown",
+        "product"
+      ],
+      "status": "active",
+      "summary": "Installs the skill for Kiro and Hermes."
+    },
+    {
+      "path": "kiro.json",
+      "title": "Kiro",
+      "category": "repository",
+      "tags": [
+        "json",
+        "repository"
+      ],
+      "status": "active",
+      "summary": "Real-time security watchdog for Windows Hello, passkeys, UAC elevation, and Credential Broker requests."
+    },
+    {
+      "path": "launchers/",
+      "title": "Launchers",
+      "category": "product",
+      "tags": [
+        "shell",
+        "product"
+      ],
+      "status": "active",
+      "summary": "Start and install files for Windows, Linux and macOS."
+    },
+    {
+      "path": "LICENSE",
+      "title": "MIT license",
+      "category": "repository",
+      "tags": [
+        "license"
+      ],
+      "status": "active",
+      "summary": "The terms for use, change and sharing."
+    },
+    {
+      "path": "MINDMAP.html",
+      "title": "Mindmap",
+      "category": "docs",
+      "tags": [
+        "toc",
+        "generated"
+      ],
+      "status": "active",
+      "summary": "The same catalog as a linked map. Generated; do not edit by hand."
+    },
+    {
+      "path": "plugin.json",
+      "title": "Plugin",
+      "category": "repository",
+      "tags": [
+        "json",
+        "repository"
+      ],
+      "status": "active",
+      "summary": "Real-time security watchdog for Windows Hello, passkeys, UAC elevation, and Credential Broker requests."
+    },
+    {
+      "path": "README.md",
+      "title": "Auth Sentinel Core",
+      "category": "docs",
+      "tags": [
+        "markdown",
+        "docs"
+      ],
+      "status": "active",
+      "summary": "What it is, quick start, comparison with plain UAC, agents, limits and FAQ."
+    },
+    {
+      "path": "requirements.txt",
+      "title": "Python requirements",
+      "category": "tooling",
+      "tags": [
+        "docs"
+      ],
+      "status": "active",
+      "summary": "Python packages this project needs."
+    },
+    {
+      "path": "SECURITY.md",
+      "title": "Security",
+      "category": "docs",
+      "tags": [
+        "markdown",
+        "docs"
+      ],
+      "status": "active",
+      "summary": "How to report a weakness, and the known limits."
+    },
+    {
+      "path": "setup.py",
+      "title": "Python package setup",
+      "category": "product",
+      "tags": [
+        "python",
+        "product"
+      ],
+      "status": "active",
+      "summary": "Package name, version and requirements."
+    },
+    {
+      "path": "skills/",
+      "title": "Agent skill",
+      "category": "product",
+      "tags": [
+        "markdown",
+        "product"
+      ],
+      "status": "active",
+      "summary": "How an AI agent uses AuthSentinel."
+    },
+    {
+      "path": "tests/",
+      "title": "Automated tests",
+      "category": "tests",
+      "tags": [
+        "python",
+        "tests"
+      ],
+      "status": "active",
+      "summary": "Checks for attribution, registration and the approval window."
+    },
+    {
+      "path": "tools/",
+      "title": "Build tools",
+      "category": "tooling",
+      "tags": [
+        "powershell",
+        "python",
+        "tooling"
+      ],
+      "status": "active",
+      "summary": "Shortcut and icon helpers."
+    },
+    {
+      "path": "tools/make_icon.py",
+      "title": "Make icon",
+      "category": "tooling",
+      "tags": [
+        "python",
+        "tooling"
+      ],
+      "status": "active",
+      "summary": "Render assets/auth-sentinel.ico and assets/auth-sentinel.png."
+    },
+    {
+      "path": "tools/New-Shortcut.ps1",
+      "title": "New Shortcut",
+      "category": "tooling",
+      "tags": [
+        "powershell",
+        "tooling"
+      ],
+      "status": "active",
+      "summary": "Create AuthSentinel Start Menu shortcut with AppUserModelID and high-res icon."
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+# The installer compares these files by hash, so they must be the same bytes on every computer.
+approval/* text eol=lf
+approval/*.ico binary
+INDEX.html text eol=lf
+MINDMAP.html text eol=lf

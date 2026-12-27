@@ -1,0 +1,35 @@
+{
+  "$schema": "https://hermes-agent.dev/schemas/plugin.v1.json",
+  "id": "hermes-plugin/auth-sentinel",
+  "name": "AuthSentinel Hermes Plugin",
+  "version": "1.4.0",
+  "description": "Real-time security watchdog for Windows Hello, passkeys, UAC elevation, and Credential Broker requests. Provides forensic caller inspection and non-focus-stealing alerts for Hermes agents.",
+  "author": "PurpleIndustriesAI",
+  "license": "MIT",
+  "repository": "https://github.com/PurpleIndustriesAI/Auth_Sentinel_Core",
+  "mcp_server": {
+    "command": "python",
+    "args": ["-m", "auth_sentinel.mcp_server"],
+    "env": {
+      "PYTHONUNBUFFERED": "1"
+    }
+  },
+  "tools": [
+    {
+      "name": "auth_status",
+      "description": "Inspect AuthSentinel system status, notification toggles, side-display configuration, autostart state, and total detected security prompts."
+    },
+    {
+      "name": "auth_recent_prompts",
+      "description": "Retrieve recent Windows Hello, passkey (WebAuthn), UAC elevation, and Credential UI broker prompts with complete forensic caller details (program, binary path, publisher, origin domain/rpId, PID)."
+    },
+    {
+      "name": "auth_configure",
+      "description": "Configure AuthSentinel alert behaviors: notify (toasts), sound (audible chime), side_display (game-safe HUD), or autostart (Windows Run key)."
+    },
+    {
+      "name": "auth_audit_log",
+      "description": "Directly query the Windows WebAuthn operational event log for historical authentication and passkey operations."
+    }
+  ]
+}

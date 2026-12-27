@@ -1,0 +1,46 @@
+{
+  "$schema": "https://kiro.dev/schemas/crew-app.v1.json",
+  "id": "kiro-crew/auth-sentinel",
+  "name": "AuthSentinel",
+  "version": "1.4.0",
+  "description": "Real-time security watchdog for Windows Hello, passkeys, UAC elevation, and Credential Broker requests. Prevents blind authorization via forensic caller inspection and non-focus-stealing alerts.",
+  "author": "PurpleIndustriesAI",
+  "license": "MIT",
+  "homepage": "https://github.com/PurpleIndustriesAI/Auth_Sentinel_Core",
+  "capabilities": [
+    "windows_hello_monitoring",
+    "uac_tracking",
+    "credential_broker_audit",
+    "game_safe_display",
+    "mcp_server",
+    "offline_zero_telemetry"
+  ],
+  "entrypoint": {
+    "cli": "python -m auth_sentinel.crew",
+    "mcp": "python -m auth_sentinel.mcp_server",
+    "gui": "pythonw \"AuthSentinel.pyw\""
+  },
+  "commands": {
+    "status": {
+      "command": "python -m auth_sentinel.crew status",
+      "description": "Inspect watchdog status, notification toggles, and recent prompt counts."
+    },
+    "recent": {
+      "command": "python -m auth_sentinel.crew recent",
+      "description": "Inspect recent authentication prompts with full program, publisher, domain, and PID details."
+    },
+    "watch": {
+      "command": "python -m auth_sentinel.crew watch",
+      "description": "Stream live authentication prompt detections as JSON lines."
+    },
+    "autostart": {
+      "command": "python -m auth_sentinel.crew autostart status",
+      "description": "Query or toggle Windows startup launch registry key."
+    }
+  },
+  "security": {
+    "offline_zero_telemetry": true,
+    "never_reads_credentials": true,
+    "no_paid_cloud_runners": true
+  }
+}

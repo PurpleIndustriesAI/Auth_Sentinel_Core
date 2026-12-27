@@ -1,0 +1,28 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "auth-sentinel",
+  "displayName": "AuthSentinel - Windows Hello & Privilege Watchdog",
+  "version": "1.4.0",
+  "description": "Real-time security watchdog for Windows Hello, passkeys, UAC elevation, and Credential Broker requests. Prevents blind authorization via forensic caller inspection and non-focus-stealing alerts.",
+  "author": "PurpleIndustriesAI",
+  "homepage": "https://github.com/PurpleIndustriesAI/Auth_Sentinel_Core",
+  "repository": "https://github.com/PurpleIndustriesAI/Auth_Sentinel_Core",
+  "entryPoints": {
+    "cli": "python -m auth_sentinel.crew",
+    "crew": "python -m auth_sentinel.crew",
+    "mcp": "python -m auth_sentinel.mcp_server"
+  },
+  "suggestedPrompts": [
+    "Check what process just triggered Windows Hello or passkey prompt",
+    "Inspect recent UAC elevations and calling application publishers",
+    "Verify AuthSentinel notification and side-display status",
+    "Toggle Windows startup autostart for AuthSentinel"
+  ],
+  "skills": [
+    {
+      "name": "auth-sentinel",
+      "path": "skills/auth-sentinel/SKILL.md",
+      "description": "Forensic auditing and notification watchdog for Windows Hello, passkeys, and UAC elevation."
+    }
+  ]
+}
