@@ -1,7 +1,7 @@
 ---
 name: auth-sentinel
 description: Inspect and control AuthSentinel, the local watchdog that alerts the user about Windows Hello / passkey, UAC, and OS credential prompts (declaring program, publisher, domain, path, PID).
-version: 1.4.0
+version: 1.4.1
 ---
 
 # AuthSentinel Skill

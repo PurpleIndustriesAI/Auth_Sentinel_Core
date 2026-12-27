@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "auth-sentinel",
   "displayName": "AuthSentinel - Windows Hello & Privilege Watchdog",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Real-time security watchdog for Windows Hello, passkeys, UAC elevation, and Credential Broker requests. Prevents blind authorization via forensic caller inspection and non-focus-stealing alerts.",
   "author": "PurpleIndustriesAI",
   "homepage": "https://github.com/PurpleIndustriesAI/Auth_Sentinel_Core",

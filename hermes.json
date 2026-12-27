@@ -2,7 +2,7 @@
   "$schema": "https://hermes-agent.dev/schemas/plugin.v1.json",
   "id": "hermes-plugin/auth-sentinel",
   "name": "AuthSentinel Hermes Plugin",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Real-time security watchdog for Windows Hello, passkeys, UAC elevation, and Credential Broker requests. Provides forensic caller inspection and non-focus-stealing alerts for Hermes agents.",
   "author": "PurpleIndustriesAI",
   "license": "MIT",

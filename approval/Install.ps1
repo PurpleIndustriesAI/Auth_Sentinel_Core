@@ -9,9 +9,10 @@
 #>
 param([switch]$Check, [switch]$RulesOnly, [switch]$Remove, [string]$By = 'AuthSentinel setup', [string]$HomeDir = $env:USERPROFILE)
 $ErrorActionPreference='Stop'
+function Get-FileSha([string]$Path) { [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([IO.File]::ReadAllBytes($Path))) }   # works under any PSModulePath
 $dest=Join-Path $env:ProgramFiles 'AuthSentinel\Approval'
 $parts='Request-Approval.ps1','auth-sentinel.ico','RULE.md','Install.ps1'
-$old=@($parts | Where-Object { $t=Join-Path $dest $_; !(Test-Path -LiteralPath $t) -or (Get-FileHash -LiteralPath $t).Hash -ne (Get-FileHash -LiteralPath (Join-Path $PSScriptRoot $_)).Hash })
+$old=@($parts | Where-Object { $t=Join-Path $dest $_; !(Test-Path -LiteralPath $t) -or (Get-FileSha $t) -ne (Get-FileSha (Join-Path $PSScriptRoot $_)) })
 $bad=0
 if ($RulesOnly -or $Remove) { }
 elseif (!$old.Count) { "current          the window in $dest" }

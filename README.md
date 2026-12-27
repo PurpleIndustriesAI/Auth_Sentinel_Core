@@ -183,7 +183,7 @@ cannot click Yes on the secure desktop. That is why UAC stays the decision.
 
 ## Status
 
-Version 1.4.0. The automated tests run on Windows for every change and cover the request, the hashes, tampering, single use
+Version 1.4.1. The automated tests run on Windows for every change and cover the request, the hashes, tampering, single use
 and the answers. They cannot press Yes on the secure desktop, so the last step through a real UAC prompt is checked by hand.
 See [CHANGELOG.md](CHANGELOG.md).
 

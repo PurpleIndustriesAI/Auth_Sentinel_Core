@@ -16,8 +16,9 @@ windows = pytest.mark.skipif(sys.platform != "win32", reason="Windows PowerShell
 
 
 def ps(code, home, *args):
-    env = {**os.environ, "USERPROFILE": str(home)}
-    env.pop("PSModulePath", None)
+    # A PowerShell 7 module path, as a tool started from PowerShell 7 passes it on. The window must work with it.
+    env = {k: v for k, v in os.environ.items() if k.upper() != "PSMODULEPATH"}
+    env.update(USERPROFILE=str(home), PSModulePath=r"C:\Program Files\PowerShell\7\Modules")
     start = ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass"]
     cmd = start + (["-Command", f". '{TOOL}' -Library; {code}"] if code else ["-File", str(TOOL), *args])
     return subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=90)
@@ -28,7 +29,7 @@ def job(home, script, files=(), title="A title", before=""):
     (home / "job").mkdir(exist_ok=True)
     (home / "script.txt").write_text(script, "utf-8")
     q = lambda v: "'" + str(v).replace("'", "''") + "'"
-    listed = ",".join(f"[pscustomobject]@{{name={q(f.name)};path={q(f)};sha256=(Get-FileHash -LiteralPath {q(f)}).Hash}}" for f in files)
+    listed = ",".join(f"[pscustomobject]@{{name={q(f.name)};path={q(f)};sha256=(Get-FileSha {q(f)})}}" for f in files)
     made = ps(f"""
 $j=[byte[]]$Utf8.GetBytes((New-Job 'AS-0000000A' ([IO.File]::ReadAllText('{home}\\script.txt')) @({listed}) '{home}\\runs' ([Security.Principal.WindowsIdentity]::GetCurrent().User.Value)))
 [IO.File]::WriteAllBytes('{home}\\job\\job.ps1',$j)
@@ -176,6 +177,14 @@ def test_window_does_not_take_the_keyboard():
 
 
 @windows
+def test_a_request_with_a_file_works_under_a_powershell_7_module_path(tmp_path):
+    (tmp_path / "data.txt").write_text("x", "utf-8")
+    made = ps(f"$By='T'; $Title='T'; $Why='W'; $Does='D'; $Effect='E'; $Command='1'; $Attach='{tmp_path / 'data.txt'}'; New-Request", tmp_path)
+    assert made.returncode == 0, made.stderr
+    assert made.stdout.strip().startswith("AS-")
+
+
+@windows
 def test_remove_takes_out_the_rule_and_keeps_the_persons_own_text(tmp_path):
     own = b"# My rules\n\nBe kind.\n"
     for name in (".claude", ".codex", ".kiro", ".cursor"):
@@ -184,7 +193,7 @@ def test_remove_takes_out_the_rule_and_keeps_the_persons_own_text(tmp_path):
     note.write_bytes(own)
 
     def install(*args):
-        env = {k: v for k, v in os.environ.items() if k.upper() != "PSMODULEPATH"}
+        env = {**{k: v for k, v in os.environ.items() if k.upper() != "PSMODULEPATH"}, "PSModulePath": r"C:\Program Files\PowerShell\7\Modules"}
         return subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(FOLDER / "Install.ps1"),
                                "-HomeDir", str(tmp_path), "-RulesOnly", *args], env=env, capture_output=True, text=True, timeout=90)
     assert install().returncode == 0

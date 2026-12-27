@@ -34,6 +34,9 @@ $Utf8 = New-Object Text.UTF8Encoding $false
 
 function Get-Sha([byte[]]$Bytes) { $h=[Security.Cryptography.SHA256]::Create(); try { [BitConverter]::ToString($h.ComputeHash($Bytes)).Replace('-','') } finally { $h.Dispose() } }
 
+# Not Get-FileHash: Windows PowerShell cannot find that one when a PowerShell 7 further up started the asking tool.
+function Get-FileSha([string]$Path) { $h=[Security.Cryptography.SHA256]::Create(); $f=[IO.File]::OpenRead($Path); try { [BitConverter]::ToString($h.ComputeHash($f)).Replace('-','') } finally { $f.Dispose(); $h.Dispose() } }
+
 # One line of plain text: no control characters and nothing that can reorder what is shown.
 function Get-Line([string]$Text, [int]$Limit, [string]$Name) {
     $t = ([regex]::Replace("$Text", '[\p{C}\u2028\u2029]+', ' ')).Trim()
@@ -139,7 +142,7 @@ function New-Request {
         $p=(Resolve-Path -LiteralPath $a.Trim()).ProviderPath
         if (!(Test-Path -LiteralPath $p -PathType Leaf)) { throw "Not a file: $a" }
         $n=[IO.Path]::GetFileName($p); if ($names[$n]) { throw "Two files are called $n." }; $names[$n]=1
-        $files+=[pscustomobject]@{ name=$n; path=$p; sha256=(Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash }
+        $files+=[pscustomobject]@{ name=$n; path=$p; sha256=(Get-FileSha $p) }
     }
     $does=@($Does -split '\|' | Where-Object { $_.Trim() } | ForEach-Object { Get-Line $_ 160 'A -Does item' })
     if (!$does.Count -or $does.Count -gt 8) { throw 'Say what will happen with -Does: 1 to 8 items separated by |.' }

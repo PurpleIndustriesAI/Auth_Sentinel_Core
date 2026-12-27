@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.1 (2026-12-27)
+
+- Fixed: a request with an attached file, and the installer's own check, failed when the asking tool was started from
+  PowerShell 7. File hashes no longer depend on the PowerShell module path.
+
 ## 1.4.0 (2026-12-27)
 
 First public version.
