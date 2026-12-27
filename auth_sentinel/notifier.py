@@ -154,8 +154,6 @@ def send_unix_toast(title: str, message: str) -> None:
 def notify_all_channels(alert: Dict[str, Any], tray_icon=None, gui_app=None, wait: bool = False):
     """Dispatch alert channels and optionally return toast command status."""
     settings = store.load_settings()
-    if not settings.get("notify", True):
-        return False if wait else None
 
     # Extract declared forensic fields
     kind = alert.get("kind", "auth").upper()
@@ -166,16 +164,19 @@ def notify_all_channels(alert: Dict[str, Any], tray_icon=None, gui_app=None, wai
     path = alert.get("path") or ""
     detail = alert.get("detail", "")
 
-    app_line = f"PROGRAM: {app_name} [{publisher}]"
-    target_line = f"TARGET / SITE: {site}" if site != "-" else f"DETAILS: {detail}"
-    path_line = f"PATH: {path}" if path else ""
+    app_line = f"{app_name} [{publisher}]"
+    target_line = site if site != "-" else detail
+    path_line = path
     advice = "⚠️ CAUTION: Only approve if you just initiated this action!"
 
     # 1. Play audible security chime
-    play_chime()
+    if settings.get("notify", True):
+        play_chime()
 
     # 2. Native toast. Only the labeled elevation path waits for command status.
-    if sys.platform == "win32":
+    toast_result = False
+    should_toast = store.toast_enabled(settings)
+    if should_toast and sys.platform == "win32":
         toast_result = send_windows_toast(
             title=f"🛡️ {title}",
             app_info=app_line,
@@ -184,13 +185,13 @@ def notify_all_channels(alert: Dict[str, Any], tray_icon=None, gui_app=None, wai
             advice=advice,
             wait=wait,
         )
-    else:
+    elif should_toast:
         full_msg = f"{app_line}\n{target_line}\n{advice}"
         send_unix_toast(f"🛡️ {title}", full_msg)
         toast_result = True
 
     # 3. Floating On-Screen HUD Window (only when explicitly enabled in settings)
-    if settings.get("hud_overlay", False) and gui_app and hasattr(gui_app, "spawn_hud_alert"):
+    if settings.get("notify", True) and settings.get("hud_overlay", False) and gui_app and hasattr(gui_app, "spawn_hud_alert"):
         try:
             gui_app.spawn_hud_alert(alert)
         except Exception as exc:

@@ -77,7 +77,8 @@ def report_request(
     # failed audit write. Existing passive event collection remains best effort.
     store.audit(event, strict=True)
 
-    dispatched = bool(store.load_settings().get("notify", True))
+    settings = store.load_settings()
+    dispatched = bool(settings.get("notify", True)) if stage_only else store.toast_enabled(settings)
     if dispatched and not stage_only:
         if notify is None:
             # Elevation helpers wait for the local toast command to finish. This

@@ -9,6 +9,7 @@ from typing import Dict, List
 MAX_LOG_BYTES = 5 * 1024 * 1024
 DEFAULTS = {
     "notify": True,
+    "toast_notifications": True,
     "hud_overlay": False,
     "watch_uac": True,
     "watch_webauthn": True,
@@ -31,9 +32,15 @@ def data_dir() -> Path:
 def load_settings() -> Dict:
     p = data_dir() / "settings.json"
     try:
-        return {**DEFAULTS, **json.loads(p.read_text("utf-8"))}
+        saved = json.loads(p.read_text("utf-8"))
+        return {**DEFAULTS, **saved, "toast_notifications": toast_enabled(saved)}
     except Exception:
         return dict(DEFAULTS)
+
+
+def toast_enabled(settings: Dict) -> bool:
+    """Preserve older notification preferences unless explicitly changed."""
+    return bool(settings.get("toast_notifications", settings.get("notify", True)))
 
 
 def save_settings(s: Dict) -> None:

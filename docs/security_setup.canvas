@@ -1,0 +1,79 @@
+{
+  "nodes": [
+    {
+      "id": "auth",
+      "type": "text",
+      "text": "Auth Sentinel Core",
+      "x": 0,
+      "y": 0,
+      "width": 200,
+      "height": 56
+    },
+    {
+      "id": "setup",
+      "type": "text",
+      "text": "Install and discover agent rules",
+      "x": 300,
+      "y": 0,
+      "width": 225,
+      "height": 64
+    },
+    {
+      "id": "window",
+      "type": "text",
+      "text": "Review script before Windows UAC",
+      "x": 300,
+      "y": 100,
+      "width": 225,
+      "height": 64
+    },
+    {
+      "id": "tray",
+      "type": "text",
+      "text": "Optional toast preferences",
+      "x": 300,
+      "y": 200,
+      "width": 225,
+      "height": 64
+    },
+    {
+      "id": "audit",
+      "type": "text",
+      "text": "Verify and report security concerns",
+      "x": 300,
+      "y": 300,
+      "width": 225,
+      "height": 64
+    }
+  ],
+  "edges": [
+    {
+      "id": "to-setup",
+      "fromNode": "auth",
+      "fromSide": "right",
+      "toNode": "setup",
+      "toSide": "left"
+    },
+    {
+      "id": "to-window",
+      "fromNode": "auth",
+      "fromSide": "right",
+      "toNode": "window",
+      "toSide": "left"
+    },
+    {
+      "id": "to-tray",
+      "fromNode": "auth",
+      "fromSide": "right",
+      "toNode": "tray",
+      "toSide": "left"
+    },
+    {
+      "id": "to-audit",
+      "fromNode": "auth",
+      "fromSide": "right",
+      "toNode": "audit",
+      "toSide": "left"
+    }
+  ]
+}

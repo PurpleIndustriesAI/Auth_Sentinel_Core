@@ -412,6 +412,53 @@
       ],
       "status": "active",
       "summary": "Create AuthSentinel Start Menu shortcut with AppUserModelID and high-res icon."
+    },
+    {
+      "path": "docs/security_setup.md",
+      "title": "Auth Sentinel security setup",
+      "category": "docs",
+      "tags": [
+        "security",
+        "setup",
+        "powershell"
+      ],
+      "status": "active",
+      "summary": "Install, assign rules, verify display layout and choose toast notifications."
+    },
+    {
+      "path": "docs/security_setup.html",
+      "title": "Offline security setup",
+      "category": "docs",
+      "tags": [
+        "security",
+        "html",
+        "guide"
+      ],
+      "status": "active",
+      "summary": "Setup, validation and local security guide."
+    },
+    {
+      "path": "docs/security_setup.canvas",
+      "title": "Approval workflow mind map",
+      "category": "docs",
+      "tags": [
+        "security",
+        "map"
+      ],
+      "status": "active",
+      "summary": "Approval, inventory, notification and validation."
+    },
+    {
+      "path": "tools/build_security_guide.py",
+      "title": "Security guide audit",
+      "category": "tooling",
+      "tags": [
+        "security",
+        "index",
+        "audit"
+      ],
+      "status": "active",
+      "summary": "Build and check the offline guide and indexed links."
     }
   ]
 }

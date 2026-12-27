@@ -206,3 +206,72 @@ def test_remove_takes_out_the_rule_and_keeps_the_persons_own_text(tmp_path):
     assert not (tmp_path / ".kiro/steering/approval-window.md").exists()
     assert not (tmp_path / ".cursor/plugins/local/approval-window").exists()
     assert (tmp_path / ".cursor/plugins/local").is_dir()
+
+
+@windows
+def test_single_small_work_area_contains_scroll_and_fixed_buttons(tmp_path):
+    code = """
+Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+$f=New-Object Windows.Forms.Form
+$s=New-Object Windows.Forms.Panel
+$s.AutoScrollMinSize=[Drawing.Size]::new(300,1000)
+$r=New-Object Windows.Forms.FlowLayoutPanel
+$r.Height=64
+Set-ApprovalPanels $f $s $r
+$a=[Drawing.Rectangle]::new(-640,24,640,432)
+$b=Get-ApprovalBounds $a 940 1240
+$f.SetBounds($b.X,$b.Y,$b.Width,$b.Height)
+$f.PerformLayout()
+if (!$a.Contains($f.Bounds) -or !$s.AutoScroll -or $s.Bottom -gt $r.Top) { throw 'Controls are clipped' }
+if ($r.Bottom -ne $f.ClientSize.Height -or $s.DisplayRectangle.Height -le $s.ClientSize.Height) { throw 'Scroll or footer is unavailable' }
+$f.Dispose()
+'layout verified'
+"""
+    result = ps(code, tmp_path)
+    assert result.returncode == 0, result.stderr
+    assert "layout verified" in result.stdout
+
+
+@windows
+def test_rule_inventory_and_scoped_setup(tmp_path):
+    for name in (".kimi-code", ".codex", ".codex-crew/skills"):
+        (tmp_path / name).mkdir(parents=True)
+    workspace = tmp_path / "A workspace"
+    workspace.mkdir()
+    own = workspace / "AGENTS.md"
+    own.write_bytes(b"# Existing project rules\n")
+    installer = FOLDER / "Install.ps1"
+    base = ["powershell.exe", "-NoProfile", "-NonInteractive", "-File", str(installer),
+            "-HomeDir", str(tmp_path), "-CommandCore", str(tmp_path / ".codex-crew")]
+    before = sorted(str(path) for path in tmp_path.rglob("*"))
+    probe = subprocess.run(base + ["-Inventory", "-Workspace", str(workspace)], capture_output=True, text=True, timeout=25)
+    assert probe.returncode == 0, probe.stderr
+    rows = {row["id"]: row["state"] for row in json.loads(probe.stdout)}
+    assert rows["Kimi"] == rows["CommandCore"] == rows["Workspace"] == "rule_needed"
+    assert rows["ChatGPT"] == "host_integration_needed"
+    assert before == sorted(str(path) for path in tmp_path.rglob("*"))
+    only = subprocess.run(base + ["-RulesOnly", "-Only", "Kimi"], capture_output=True, text=True, timeout=25)
+    assert only.returncode == 0, only.stderr
+    assert (tmp_path / ".kimi-code/AGENTS.md").is_file()
+    assert not (tmp_path / ".codex/AGENTS.md").exists()
+    chooser = base + ["-RulesOnly", "-Workspace", str(workspace), "-Only", "Workspace"]
+    first = subprocess.run(chooser, capture_output=True, text=True, timeout=25)
+    assert first.returncode == 0, first.stderr
+    installed = own.read_bytes()
+    repeat = subprocess.run(chooser, capture_output=True, text=True, timeout=25)
+    assert repeat.returncode == 0 and own.read_bytes() == installed
+    clean = subprocess.run(chooser + ["-Remove"], capture_output=True, text=True, timeout=25)
+    assert clean.returncode == 0 and own.read_bytes() == b"# Existing project rules\n"
+
+
+@windows
+def test_setup_leaves_existing_unmanaged_steering_alone(tmp_path):
+    rule = tmp_path / ".kiro/steering/approval-window.md"
+    rule.parent.mkdir(parents=True)
+    rule.write_bytes(b"Custom local steering.")
+    command = ["powershell.exe", "-NoProfile", "-NonInteractive", "-File", str(FOLDER / "Install.ps1"),
+               "-RulesOnly", "-HomeDir", str(tmp_path), "-Only", "Kiro"]
+    for args in (command, command + ["-Remove"]):
+        run = subprocess.run(args, capture_output=True, text=True, timeout=25)
+        assert run.returncode == 1 and "manual review" in run.stdout
+        assert rule.read_bytes() == b"Custom local steering."

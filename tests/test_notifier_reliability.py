@@ -101,3 +101,50 @@ def test_default_notifies_only_via_toast_and_hud_is_toggleable(tmp_path, monkeyp
     assert len(toast_calls) == 2
     assert len(tray_calls) == 0
     assert len(hud_calls) == 1
+
+
+
+def test_toast_switch_keeps_alert_and_hud_channels(monkeypatch):
+    from auth_sentinel import store
+
+    calls = []
+    monkeypatch.setattr(notifier.sys, "platform", "win32")
+    monkeypatch.setattr(store, "load_settings", lambda: {"notify": True, "toast_notifications": False, "hud_overlay": True})
+    monkeypatch.setattr(notifier, "play_chime", lambda: calls.append("chime"))
+    monkeypatch.setattr(notifier, "send_windows_toast", lambda **kw: calls.append(kw) or True)
+
+    class HUD:
+        def spawn_hud_alert(self, alert):
+            calls.append("hud")
+
+    alert = {"app": "Example Browser", "publisher": "Example Vendor", "site": "example.com", "path": r"C:\Program Files\Example\browser.exe"}
+    assert not notifier.notify_all_channels(alert, gui_app=HUD(), wait=True)
+    assert calls == ["chime", "hud"]
+    monkeypatch.setattr(store, "load_settings", lambda: {"notify": False, "toast_notifications": True})
+    assert notifier.notify_all_channels(alert, wait=True)
+    assert calls[-1]["app_info"] == "Example Browser [Example Vendor]"
+    assert calls[-1]["target_info"] == "example.com"
+    assert calls[-1]["path_info"] == alert["path"]
+    assert not any(label in str(calls[-1]) for label in ("PROGRAM:", "TARGET / SITE:", "PATH:"))
+
+
+def test_tray_toast_preference_is_persistent(tmp_path, monkeypatch):
+    import json
+    from types import SimpleNamespace
+    from auth_sentinel import store
+
+    monkeypatch.setattr(store, "data_dir", lambda: tmp_path)
+    (tmp_path / "settings.json").write_text(json.dumps({"notify": False, "watch_uac": True, "hud_overlay": True}))
+    saved = store.load_settings()
+    assert not store.toast_enabled(saved)
+    tray_updates = []
+    value = [False]
+    screen = object.__new__(app.AuthSentinelApp)
+    screen.settings = saved
+    screen.var_toast = SimpleNamespace(get=lambda: value[0], set=lambda flag: value.__setitem__(0, flag))
+    screen.tray_icon = SimpleNamespace(update_menu=lambda: tray_updates.append(True))
+    screen.root = SimpleNamespace(after=lambda delay, handler: handler())
+    screen._toggle_tray_toast(None, None)
+    reopened = store.load_settings()
+    assert reopened["toast_notifications"] and reopened["watch_uac"] and reopened["hud_overlay"]
+    assert not reopened["notify"] and tray_updates == [True]

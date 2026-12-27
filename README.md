@@ -4,7 +4,9 @@
 
 # Auth Sentinel Core
 
-**Know who is asking, why, and exactly what will run, before you click Yes.**
+**Review what an AI agent wants to run before Windows asks for administrator rights.**
+
+Windows security tooling by [Purple Industries](https://purpleindustries.us/).
 
 [![Tests](https://github.com/PurpleIndustriesAI/Auth_Sentinel_Core/actions/workflows/test.yml/badge.svg)](https://github.com/PurpleIndustriesAI/Auth_Sentinel_Core/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -13,7 +15,11 @@
 
 [Quick start](#quick-start) · [Compared with plain UAC](#compared-with-plain-uac) · [For AI agents](#for-ai-agents) · [How it works](#how-it-works) · [Limits](#what-it-does-not-do) · [FAQ](#faq)
 
-<img src="docs/images/approval-window.png" width="560" alt="The approval window. It names the tool that asks, the reason, what will change and what you will notice, with the buttons Decline, Not now and Continue.">
+<img src="docs/images/approval-window.png" width="420" alt="Auth Sentinel's native review window with the requester, reason, changes, expected effect and three decision buttons.">
+
+<sub>Actual Windows approval window. Request identifier omitted.</sub>
+
+[Setup and security guide](docs/security_setup.md) · [Offline HTML guide](docs/security_setup.html) · [Report a vulnerability](SECURITY.md)
 
 </div>
 
@@ -78,9 +84,15 @@ for Windows and `gsudo`, and when you do not need this, is in [docs/comparison.m
 
 ## For AI agents
 
-Agents are the reason this exists: they ask often, from a hidden shell, for reasons only they know. The installer writes
-the rule for Claude Code, Codex, Gemini CLI, GitHub Copilot, OpenCode, Cursor, Kiro, Hermes, Grok and VS Code when they are
-present. For any other agent, paste [approval/RULE.md](approval/RULE.md) into its instructions.
+Start with an inventory, then assign the rule where you want it. Setup reports known profiles and supported adapters.
+
+```powershell
+.\approval\Install.ps1 -Inventory
+.\approval\Install.ps1 -RulesOnly -Only Codex,Kimi,CommandCore
+.\approval\Install.ps1 -RulesOnly -Only Workspace -Workspace .\MyProject
+```
+
+Core Bot, Grok Bot desktop and ChatGPT require a local tool that loads the [approval rule](approval/RULE.md). Verify their behavior in an authorized session. See the [agent setup guide](docs/security_setup.md#assign-the-rule) for coverage and rollback.
 
 ```powershell
 $ask = "C:\Program Files\AuthSentinel\Approval\Request-Approval.ps1"
@@ -149,6 +161,8 @@ python -m venv .venv
 .venv\Scripts\pythonw AuthSentinel.pyw
 ```
 
+Use **Show Toast Notifications** in the tray menu to hide or restore optional toasts. The approval window still appears. The choice is saved per user, and the toast displays the app name, site and executable path without extra headers.
+
 Commands, the MCP server and its limits: [docs/monitor.md](docs/monitor.md).
 
 ## What it does not do
@@ -167,6 +181,8 @@ The full list is in [docs/approval_window.md](docs/approval_window.md#what-it-do
 
 ## FAQ
 
+**Does it work with a single screen?** Yes. The window uses the available desktop area. Long details and the expanded script scroll while the decision buttons stay visible. A secondary display is preferred when one is available.
+
 **Does it turn UAC off or skip it?** No. You still get the Windows prompt every time. Leave UAC on.
 
 **Why two clicks instead of one?** The first tells you what the second one is for. Only Windows can grant the rights, and
@@ -183,7 +199,7 @@ cannot click Yes on the secure desktop. That is why UAC stays the decision.
 
 ## Status
 
-Version 1.4.1. The automated tests run on Windows for every change and cover the request, the hashes, tampering, single use
+Version 1.4.1 is the released baseline. This development branch adds single display layout, agent inventory and the toast preference. The automated tests run on Windows for every change and cover the request, the hashes, tampering, single use
 and the answers. They cannot press Yes on the secure desktop, so the last step through a real UAC prompt is checked by hand.
 See [CHANGELOG.md](CHANGELOG.md).
 
