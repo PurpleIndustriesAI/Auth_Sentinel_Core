@@ -6,7 +6,6 @@
 
 **Know who is asking, why, and exactly what will run, before you click Yes.**
 
-[![Tests](https://github.com/PurpleIndustriesAI/Auth_Sentinel_Core/actions/workflows/test.yml/badge.svg)](https://github.com/PurpleIndustriesAI/Auth_Sentinel_Core/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078d4)
 ![PowerShell 5.1](https://img.shields.io/badge/PowerShell-5.1-5391fe)
@@ -186,7 +185,7 @@ cannot click Yes on the secure desktop. That is why UAC stays the decision.
 
 ## Status
 
-Version 1.5.0. The automated tests run on Windows for every change and cover the request, the hashes, tampering, single use
+Version 1.5.0. The automated tests are run on a Windows PC before each merge and cover the request, the hashes, tampering, single use
 and the answers. They cannot press Yes on the secure desktop, so the last step through a real UAC prompt is checked by hand.
 See [CHANGELOG.md](CHANGELOG.md).
 

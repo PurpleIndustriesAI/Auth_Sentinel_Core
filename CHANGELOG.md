@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+Model: Claude Opus 5.6 (claude-opus-5-6), 2026-12-28
+
+- Docs: GitHub Actions are off under the repository rules. Tests are run on a Windows PC before each merge.
+
 ## 1.5.0 (2026-12-28)
 
 Model: Claude Opus 5.6 (claude-opus-5-6)
