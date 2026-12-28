@@ -4,6 +4,7 @@
 
 Model: Claude Opus 5.6 (claude-opus-5-6), 2026-12-28
 
+- Fixed: when the monitor did not end in time on a busy computer, the host stopped it without waiting until it was gone.
 - Docs: GitHub Actions are off under the repository rules. Tests are run on a Windows PC before each merge.
 
 ## 1.5.0 (2026-12-28)

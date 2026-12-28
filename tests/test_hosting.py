@@ -84,8 +84,30 @@ def test_the_watcher_starts_again_after_it_ends_and_stops_with_the_host(routes, 
         p = w.process
         assert w.starts == 2 and p.poll() is None
         await routes.shutdown(None)
-        assert p.poll() == 0 and routes.WATCHER is None
+        assert p.poll() is not None and routes.WATCHER is None
     asyncio.run(go())
+
+
+def test_a_monitor_that_does_not_end_by_itself_is_gone_after_the_stop(routes):
+    class Stuck:
+        """Ignores the closed pipe, like a process on a very busy computer."""
+        stdin = type("Pipe", (), {"close": lambda self: None})()
+        killed = ended = False
+
+        def poll(self):
+            return 1 if self.ended else None
+
+        def kill(self):
+            self.killed = True
+
+        def wait(self, timeout=None):
+            if not self.killed:
+                raise routes.subprocess.TimeoutExpired("x", timeout)
+            self.ended = True
+    w = routes.Watcher()
+    w.process = p = Stuck()
+    asyncio.run(w.stop())
+    assert p.poll() == 1
 
 
 def test_app_manifest_names_files_that_exist():

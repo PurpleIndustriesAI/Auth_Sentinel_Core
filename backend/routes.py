@@ -80,6 +80,7 @@ class Watcher:
                 await asyncio.to_thread(p.wait, 8)
             except subprocess.TimeoutExpired:
                 p.kill()
+                await asyncio.to_thread(p.wait, 5)
 
 
 WATCHER: Optional[Watcher] = None
