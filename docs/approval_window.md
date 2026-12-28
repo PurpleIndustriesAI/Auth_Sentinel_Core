@@ -14,7 +14,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File approval\Install.ps1
 ```
 
 It needs Windows PowerShell 5.1 only: no Python, no AuthSentinel app. It asks once, through the window itself, and copies
-four files to `C:\Program Files\AuthSentinel\Approval`. Then it adds the rule to the global rules of every AI tool it finds
+five files to `C:\Program Files\AuthSentinel\Approval`. Then it adds the rule to the global rules of every AI tool it finds
 (Claude, OpenCode, Codex, Gemini, Copilot, Hermes, Grok, Kiro, VS Code, Cursor). Run it again to update; `-Check` only
 reports. The folder can be copied to another computer as it is.
 
@@ -54,6 +54,21 @@ uses the window that is already open.
   administrators can write and the asking user can read.
 - **You can compare.** The request number is in the window and under "Show more details" in the Windows prompt.
 - Hidden and direction-changing characters are removed from the text and written out in the script view.
+
+## Network access
+
+Windows Firewall asks by itself when a program without a rule starts to accept connections. No program can put a window in
+front of that question, so the way out is to ask earlier:
+
+```powershell
+$ask='C:\Program Files\AuthSentinel\Approval\Request-NetworkAccess.ps1'
+powershell -NoProfile -ExecutionPolicy Bypass -File $ask -Program C:\tools\server.exe -Check      # 0: will not ask, 6: may ask
+powershell -NoProfile -ExecutionPolicy Bypass -File $ask -Program C:\tools\server.exe -By "Tool" -Why "Your phone connects to it."
+```
+
+After your yes it writes two inbound rules in the group AuthSentinel: allowed on private networks, blocked on public ones.
+`-Block` blocks both, which is enough when only programs on this PC use it. Earlier inbound rules for the same program are
+replaced. A program that listens on `127.0.0.1` only needs none of this.
 
 ## What it does not protect
 

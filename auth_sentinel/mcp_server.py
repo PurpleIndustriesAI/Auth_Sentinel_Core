@@ -30,6 +30,20 @@ TOOLS = [
         },
     },
     {
+        "name": "auth_health",
+        "description": "Is the AuthSentinel monitor watching right now? Judged by its last sign of life. Names the host (tray, Command Core), its version and faults.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "auth_network_check",
+        "description": "Before you start a program that accepts network connections (adb, a dev server, a test): will Windows Firewall ask the person about it? Reads the firewall rules and changes nothing.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"program": {"type": "string", "description": "Full path of the program."}},
+            "required": ["program"],
+        },
+    },
+    {
         "name": "auth_recent_prompts",
         "description": "Retrieve recent Windows Hello, passkey (WebAuthn), UAC elevation, and Credential UI broker prompts with complete forensic caller details (program, binary path, publisher, origin domain/rpId, PID).",
         "inputSchema": {
@@ -167,6 +181,12 @@ class MCPServer:
     def _dispatch_tool(self, name: str, args: Dict[str, Any]) -> Any:
         if name == "auth_status":
             return self.crew.status()
+
+        if name == "auth_health":
+            return self.crew.health()
+
+        if name == "auth_network_check":
+            return self.crew.network(str(args["program"]))
 
         if name == "auth_recent_prompts":
             limit = int(args.get("limit", 20))

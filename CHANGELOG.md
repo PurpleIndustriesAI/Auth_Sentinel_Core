@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.5.0 (2026-12-28)
+
+Model: Claude Opus 5.6 (claude-opus-5-6)
+
+- New: Windows Firewall questions. When a program such as `adb.exe` starts to accept connections, Windows asks by itself and
+  explains nothing. The monitor now names the program, its signature and what started it, and logs the answer.
+- New: `Request-NetworkAccess.ps1` asks in the approval window before such a program is started and writes the rules, so
+  Windows has nothing left to ask. Public networks stay blocked. `-Check` and `auth_network_check` tell whether it will ask.
+- New: a Command Core app with its own page. The gateway keeps the monitor running. See [docs/hosting.md](docs/hosting.md).
+- Fixed: the Hermes installer said "registered" without registering anything. It now does, checks that the server answers,
+  keeps the rest of the file and can take the entry out again.
+- More reliable: one monitor watches and another host takes over when it ends. A source that fails no longer stops the
+  others. `crew health` and `auth_health` tell from the last sign of life whether something is watching.
+- Changed: settings and log are in `%USERPROFILE%\.authsentinel\monitor`. Tools started by a Store app see a private copy
+  of AppData and read another log than the monitor wrote. The earlier files are copied once.
+
 ## 1.4.1 (2026-12-27)
 
 - Fixed: a request with an attached file, and the installer's own check, failed when the asking tool was started from

@@ -11,7 +11,7 @@ param([switch]$Check, [switch]$RulesOnly, [switch]$Remove, [string]$By = 'AuthSe
 $ErrorActionPreference='Stop'
 function Get-FileSha([string]$Path) { [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([IO.File]::ReadAllBytes($Path))) }   # works under any PSModulePath
 $dest=Join-Path $env:ProgramFiles 'AuthSentinel\Approval'
-$parts='Request-Approval.ps1','auth-sentinel.ico','RULE.md','Install.ps1'
+$parts='Request-Approval.ps1','Request-NetworkAccess.ps1','auth-sentinel.ico','RULE.md','Install.ps1'
 $old=@($parts | Where-Object { $t=Join-Path $dest $_; !(Test-Path -LiteralPath $t) -or (Get-FileSha $t) -ne (Get-FileSha (Join-Path $PSScriptRoot $_)) })
 $bad=0
 if ($RulesOnly -or $Remove) { }
@@ -20,9 +20,9 @@ elseif ($Check) { "missing or old   the window in $dest"; $bad++ }
 else {
     $attach=($parts | ForEach-Object { Join-Path $PSScriptRoot $_ }) -join '|'
     # No double quotes in this text: Windows PowerShell drops them when it starts a program.
-    $job='$d=Join-Path $env:ProgramFiles ''AuthSentinel\Approval''; [void](New-Item -ItemType Directory -Force $d); foreach ($n in ''Request-Approval.ps1'',''auth-sentinel.ico'',''RULE.md'',''Install.ps1'') { Copy-Item -LiteralPath (Join-Path $PSScriptRoot $n) -Destination $d -Force -ErrorAction Stop }; ''Installed in '' + $d'
+    $job='$d=Join-Path $env:ProgramFiles ''AuthSentinel\Approval''; [void](New-Item -ItemType Directory -Force $d); foreach ($n in ''Request-Approval.ps1'',''Request-NetworkAccess.ps1'',''auth-sentinel.ico'',''RULE.md'',''Install.ps1'') { Copy-Item -LiteralPath (Join-Path $PSScriptRoot $n) -Destination $d -Force -ErrorAction Stop }; ''Installed in '' + $d'
     $asker=Join-Path $PSScriptRoot 'Request-Approval.ps1'
-    $out=& "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File $asker -By $By -Title 'Install the standard approval window' -Why 'From now on a window like this one tells you who asks for administrator rights and why, before Windows asks.' -Does 'Copy four small files to Program Files\AuthSentinel\Approval|Afterwards, without administrator rights: add the rule to use this window to the settings of your AI tools|Nothing else: no service, no start at sign-in' -Effect 'Nothing restarts. It keeps other programs from changing this window.' -Command $job -Attach $attach
+    $out=& "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File $asker -By $By -Title 'Install the standard approval window' -Why 'From now on a window like this one tells you who asks for administrator rights and why, before Windows asks.' -Does 'Copy five small files to Program Files\AuthSentinel\Approval|Afterwards, without administrator rights: add the rule to use this window to the settings of your AI tools|Nothing else: no service, no start at sign-in' -Effect 'Nothing restarts. It keeps other programs from changing this window.' -Command $job -Attach $attach
     $code=$LASTEXITCODE; $out
     if ($code) { exit $code }
 }

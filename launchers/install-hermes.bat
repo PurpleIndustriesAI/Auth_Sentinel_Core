@@ -18,11 +18,7 @@ if not exist .venv (
     call .venv\Scripts\activate.bat
 )
 
-echo [*] Testing Hermes MCP server protocol...
-echo {"jsonrpc":"2.0","id":1,"method":"initialize","params":{}} | python -m auth_sentinel.mcp_server
-
-echo.
-echo [OK] AuthSentinel successfully installed and registered for Hermes!
-echo [OK] Manifest: hermes.json
-echo [OK] MCP Server: python -m auth_sentinel.mcp_server
+python integrations\hermes\install.py
+set RESULT=%ERRORLEVEL%
 echo ========================================================
+exit /b %RESULT%

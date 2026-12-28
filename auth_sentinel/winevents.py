@@ -15,7 +15,9 @@ NS = "{http://schemas.microsoft.com/win/2004/08/events/event}"
 EvtQueryChannelPath = 0x1
 EvtQueryReverseDirection = 0x200
 EvtRenderEventXml = 1
-SAFE_DATA = {"Command", "TransactionId", "Application", "ImageName", "ImagePublisher", "Request", "RpId", "SetupType", "Action", "Name", "Value"}
+SAFE_DATA = {"Command", "TransactionId", "Application", "ImageName", "ImagePublisher", "Request", "RpId", "SetupType", "Action", "Name", "Value",
+             # Windows Firewall rules: which program, which networks, who changed the rule
+             "RuleId", "ApplicationPath", "Direction", "Profiles", "ModifyingApplication"}
 
 
 def read_recent(channel: str, count: int = 50) -> List[Dict]:

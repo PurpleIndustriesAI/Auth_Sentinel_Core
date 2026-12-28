@@ -1,7 +1,7 @@
 ---
 name: auth-sentinel
 description: Inspect and control AuthSentinel, the local watchdog that alerts the user about Windows Hello / passkey, UAC, and OS credential prompts (declaring program, publisher, domain, path, PID).
-version: 1.4.1
+version: 1.5.0
 ---
 
 # AuthSentinel Skill
@@ -26,7 +26,13 @@ python -m auth_sentinel crew set watch_webauthn on
 python -m auth_sentinel crew autostart status
 python -m auth_sentinel crew autostart on
 
-# 5. Live JSON-Lines Security Prompt Stream
+# 5. Is it watching right now?
+python -m auth_sentinel crew health
+
+# 6. Will Windows Firewall ask about a program? Check before you start one that accepts connections
+python -m auth_sentinel crew network "C:\path\tool.exe"
+
+# 7. Live JSON-Lines Security Prompt Stream
 python -m auth_sentinel crew watch --seconds 30
 ```
 

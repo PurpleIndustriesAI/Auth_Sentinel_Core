@@ -16,5 +16,10 @@ who asks or why, so the owner is told to refuse it.
    check with `-Status AS-XXXXXXXX`. Go on with all work that needs no administrator rights.
 5. **Accept a no.** After `declined` do not ask again. After `not_now` ask again only when the owner is ready (`-Resume AS-XXXXXXXX`).
 6. **Never click it yourself,** neither this window nor the Windows one, and put no passwords or keys in a request.
-7. If the window is not installed, tell the owner. It is `approval/` in github.com/PurpleIndustriesAI/Auth_Sentinel_Core;
+7. **Network access counts too.** Windows Firewall asks by itself, without a reason, when a program without a rule starts to
+   accept connections (adb, a dev server, a test program). Before you start such a program for the first time, run
+   `Request-NetworkAccess.ps1 -Program "C:\path\tool.exe" -Check` beside the script above: exit 0 means Windows will not ask.
+   Otherwise let it listen on `127.0.0.1` only, or run the same script with `-By` and `-Why` instead of `-Check` (`-Block` when only
+   this PC needs it) and start the program after the owner's yes.
+8. If the window is not installed, tell the owner. It is `approval/` in github.com/PurpleIndustriesAI/Auth_Sentinel_Core;
    its `Install.ps1` is for the owner to run.

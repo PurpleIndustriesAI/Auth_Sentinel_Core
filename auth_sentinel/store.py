@@ -13,12 +13,14 @@ DEFAULTS = {
     "watch_uac": True,
     "watch_webauthn": True,
     "watch_credui": True,
+    "watch_firewall": True,
 }
 
 
 def data_dir() -> Path:
     if sys.platform == "win32":
-        base = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local"))
+        return _windows_dir(Path.home() / ".authsentinel" / "monitor",
+                            Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "AuthSentinel")
     elif sys.platform == "darwin":
         base = Path.home() / "Library" / "Application Support"
     else:
@@ -26,6 +28,20 @@ def data_dir() -> Path:
     d = base / "AuthSentinel"
     d.mkdir(parents=True, exist_ok=True)
     return d
+
+
+def _windows_dir(new: Path, old: Path) -> Path:
+    """Not below AppData: tools started by a Store app see a private copy of it, so they would read another log
+    than the monitor writes. Settings and log of an earlier version are copied once."""
+    if not new.is_dir():
+        new.mkdir(parents=True, exist_ok=True)
+        for name in ("settings.json", "audit.jsonl"):
+            try:
+                if (old / name).is_file():
+                    (new / name).write_bytes((old / name).read_bytes())
+            except OSError:
+                pass
+    return new
 
 
 def load_settings() -> Dict:

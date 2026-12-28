@@ -11,7 +11,7 @@ from typing import Any, Callable, Dict, List, Optional, Set
 
 import psutil
 
-from . import addrbar, approvals, cbor, notifier, promptinfo, reporting, requester, signer, store, unverified, winevents
+from . import addrbar, approvals, cbor, firewall, lease, notifier, promptinfo, reporting, requester, signer, store, unverified, winevents
 from .sanitize import clean
 
 WEBAUTHN_LOG = "Microsoft-Windows-WebAuthN/Operational"
@@ -645,8 +645,45 @@ def _agent_signer(chain: List[Dict]) -> str:
 
 
 
+def program_context(program: str) -> Dict[str, Any]:
+    """The running process of a program and the chain that started it."""
+    want = ntpath.normcase(program or "")
+    newest = None
+    for p in psutil.process_iter(["pid", "name", "create_time"]):
+        try:
+            if (p.info["name"] or "").lower() == ntpath.basename(want).lower() and ntpath.normcase(p.exe()) == want:
+                if newest is None or p.info["create_time"] > newest.info["create_time"]:
+                    newest = p
+        except (psutil.NoSuchProcess, psutil.AccessDenied, OSError):
+            continue
+    chain = requester.parent_chain(newest.info["pid"]) if newest else []
+    return {"pid": newest.info["pid"] if newest else None, "chain": chain}
+
+
+def firewall_alert(f: Dict[str, Any]) -> Dict:
+    program = f["program"]
+    name = clean(ntpath.basename(program), 80)
+    if f["what"] != "asked":
+        return make_alert("firewall-result", f"Network access for {name}: {f['what']}",
+                          f"Somebody answered the Windows Firewall question for {name}: {f['what']} on {f['networks']} networks.",
+                          level="info", notify=False, app=name, path=clean(program, 300), site="-",
+                          attribution="Windows Firewall log")
+    chain = f.get("chain") or []
+    starters = [c for c in chain[:-1] if c["name"].lower() not in _HOSTS]
+    by = clean(starters[-1]["name"], 80) if starters else ""
+    return make_alert(
+        "firewall", f"Windows Firewall asks about {name}",
+        f"{name} wants to accept connections from other devices ({f['networks']} networks)."
+        f" Started by: {requester.chain_names(chain) if chain else 'not found, it may have ended'}."
+        " Cancel keeps it blocked; programs on this PC still reach it.",
+        level="approval", app=f"{name}, started by {by}" if by else name, process=name, pid=f.get("pid"),
+        path=clean(program, 300), publisher=signer.publisher(program) or signer.UNAVAILABLE, site="-",
+        chain=requester.describe_chain(chain) if chain else "", networks=f["networks"],
+        attribution="Windows Firewall log names the program; process chain observed")
+
+
 class Monitor(threading.Thread):
-    def __init__(self, on_alert: Callable[[Dict], None], interval: float = 0.25):
+    def __init__(self, on_alert: Callable[[Dict], None], interval: float = 0.25, host: str = "tray"):
         super().__init__(daemon=True, name="AuthSentinelMonitor")
         self.on_alert = on_alert
         self.interval = interval
@@ -655,6 +692,10 @@ class Monitor(threading.Thread):
         self.web = WebAuthnTracker()
         self.procs = ProcessPromptWatcher()
         self.web.fg_lookup = self.procs.recent_window
+        self.firewall = firewall.FirewallTracker(program_context)
+        self.host = host
+        self.lease = lease.Lease()
+        self.errors: Dict[str, str] = {}
 
     def stop(self) -> None:
         self.stop_evt.set()
@@ -702,39 +743,68 @@ class Monitor(threading.Thread):
                 a["notify"] = False
                 a["notification"] = "suppressed: follow up of the admin prompt already announced"
 
-    def run(self) -> None:
-        if sys.platform == "win32":
-            self.web.prime(winevents.read_recent(WEBAUTHN_LOG, 20))
-        while not self.stop_evt.wait(self.interval):
-            if self.paused.is_set():
-                continue
-            alerts: List[Dict] = []
-            settings = store.load_settings()
-            try:
-                if sys.platform == "win32" and settings.get("watch_webauthn", True):
-                    alerts += self.web.feed(winevents.read_recent(WEBAUTHN_LOG, 40))
-                process_alerts = self.procs.poll()
-                watch = {'credui': 'watch_credui', 'passcode': 'watch_passcode'}
-                alerts += [self._passkey_dialog(a) for a in process_alerts if settings.get(watch.get(a['kind'], 'watch_uac'), True)]
-            except Exception as exc:
-                store.audit({"kind": "monitor-error", "error": type(exc).__name__})
+    def _source(self, name: str, read: Callable[[], List[Dict]]) -> List[Dict]:
+        """One source that fails must not blind the others. Each new fault is logged once."""
+        try:
+            out = read()
+            self.errors.pop(name, None)
+            return out
+        except Exception as exc:
+            fault = type(exc).__name__
+            if self.errors.get(name) != fault:
+                store.audit({"kind": "monitor-error", "source": name, "error": fault})
+            self.errors[name] = fault
+            return []
 
-            for a in alerts:
-                consent_pid = a.get("consent_pid")
-                if isinstance(consent_pid, int) and consent_pid > 0 and a.get("kind") in ("uac", "credui"):
-                    # Wait briefly to verify consent.exe is an active interactive prompt
-                    # and did not exit immediately without displaying a dialog.
-                    time.sleep(0.08)
-                    if not psutil.pid_exists(consent_pid):
-                        a["notify"] = False
-                        a["detail"] = f"{a.get('detail', '')} (prompt process exited without interactive dialog)"
-                store.audit(a)
-                unverified.check(a)
-                # Dispatch notification across all channels (WinRT toast, chime, tray)
-                self._quiet_follow_up(a)
-                if a.get("notify", True):
-                    notifier.notify_all_channels(a)
-                try:
-                    self.on_alert(a)
-                except Exception:
-                    pass
+    def _prime(self) -> None:
+        if sys.platform == "win32":
+            self._source("passkeys", lambda: self.web.prime(winevents.read_recent(WEBAUTHN_LOG, 20)) or [])
+            self._source("firewall", lambda: self.firewall.prime(winevents.read_recent(firewall.LOG, 20)) or [])
+
+    def run(self) -> None:
+        try:
+            # Another host may be watching already. Stand by, and take over when it ends.
+            while not self.lease.take():
+                if self.stop_evt.wait(2):
+                    return
+            started = time.time()
+            self._prime()
+            last_beat = last_wall = 0.0
+            while not self.stop_evt.wait(self.interval):
+                now = time.monotonic()
+                if now - last_beat >= 5:
+                    last_beat = now
+                    lease.beat(self.host, started, dict(self.errors), self.paused.is_set())
+                if self.paused.is_set():
+                    continue
+                settings = store.load_settings()
+                alerts: List[Dict] = []
+                if sys.platform == "win32" and settings.get("watch_webauthn", True):
+                    alerts += self._source("passkeys", lambda: self.web.feed(winevents.read_recent(WEBAUTHN_LOG, 40)))
+                if sys.platform == "win32" and settings.get("watch_firewall", True) and now - last_wall >= 0.75:
+                    last_wall = now
+                    alerts += self._source("firewall", lambda: [firewall_alert(f) for f in self.firewall.feed(winevents.read_recent(firewall.LOG, 60))])
+                watch = {'credui': 'watch_credui', 'passcode': 'watch_passcode'}
+                alerts += [self._passkey_dialog(a) for a in self._source("prompts", self.procs.poll)
+                           if settings.get(watch.get(a['kind'], 'watch_uac'), True)]
+                for a in alerts:
+                    self._source("alerts", lambda a=a: self._deliver(a) or [])
+        finally:
+            self.lease.release()
+
+    def _deliver(self, a: Dict) -> None:
+        consent_pid = a.get("consent_pid")
+        if isinstance(consent_pid, int) and consent_pid > 0 and a.get("kind") in ("uac", "credui"):
+            # Wait briefly to verify consent.exe is an active interactive prompt
+            # and did not exit immediately without displaying a dialog.
+            time.sleep(0.08)
+            if not psutil.pid_exists(consent_pid):
+                a["notify"] = False
+                a["detail"] = f"{a.get('detail', '')} (prompt process exited without interactive dialog)"
+        store.audit(a)
+        unverified.check(a)
+        # Dispatch notification across all channels (WinRT toast, chime, tray)
+        self._quiet_follow_up(a)
+        if a.get("notify", True):
+            notifier.notify_all_channels(a)
+        self.on_alert(a)

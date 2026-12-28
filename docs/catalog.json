@@ -72,6 +72,18 @@
       "summary": "Files git leaves out of the repository."
     },
     {
+      "path": "app.json",
+      "title": "Command Core app manifest",
+      "category": "product",
+      "tags": [
+        "command-core",
+        "manifest",
+        "hosting"
+      ],
+      "status": "active",
+      "summary": "Name, page, hooks and permissions of Auth Sentinel as a Command Core app."
+    },
+    {
       "path": "approval/",
       "title": "The standard approval window",
       "category": "product",
@@ -82,6 +94,19 @@
       ],
       "status": "active",
       "summary": "The window every AI tool uses before Windows asks for administrator rights, its installer and the rule for the tools."
+    },
+    {
+      "path": "approval/Request-NetworkAccess.ps1",
+      "title": "Network access request",
+      "category": "product",
+      "tags": [
+        "firewall",
+        "network",
+        "approval",
+        "powershell"
+      ],
+      "status": "active",
+      "summary": "Asks in the approval window before a program that accepts connections is started, then writes the firewall rules."
     },
     {
       "path": "assets/",
@@ -106,6 +131,42 @@
       "summary": "The Python app: prompt monitor, tray, audit log, agent and MCP interfaces."
     },
     {
+      "path": "auth_sentinel/firewall.py",
+      "title": "Firewall question watcher",
+      "category": "product",
+      "tags": [
+        "firewall",
+        "monitor",
+        "python"
+      ],
+      "status": "active",
+      "summary": "Names the program behind a Windows Firewall question, and its answer."
+    },
+    {
+      "path": "auth_sentinel/hosted.py",
+      "title": "Entry point for hosts",
+      "category": "product",
+      "tags": [
+        "hosting",
+        "command-core",
+        "python"
+      ],
+      "status": "active",
+      "summary": "Runs the monitor for a host and answers its questions as JSON."
+    },
+    {
+      "path": "auth_sentinel/lease.py",
+      "title": "Monitor lease and health",
+      "category": "product",
+      "tags": [
+        "reliability",
+        "monitor",
+        "python"
+      ],
+      "status": "active",
+      "summary": "One watcher at a time, takeover after a crash, and a sign of life."
+    },
+    {
       "path": "AuthSentinel.pyw",
       "title": "Start file without a console",
       "category": "product",
@@ -124,6 +185,30 @@
       ],
       "status": "active",
       "summary": "How the Windows program is built."
+    },
+    {
+      "path": "backend/__init__.py",
+      "title": "Backend package marker",
+      "category": "product",
+      "tags": [
+        "command-core",
+        "python"
+      ],
+      "status": "active",
+      "summary": "Makes backend a package so Command Core can load its hooks."
+    },
+    {
+      "path": "backend/routes.py",
+      "title": "Command Core backend",
+      "category": "product",
+      "tags": [
+        "command-core",
+        "hosting",
+        "python",
+        "owner-only"
+      ],
+      "status": "active",
+      "summary": "Keeps the monitor running as a child process and answers the page. Owner only."
     },
     {
       "path": "CHANGELOG.md",
@@ -205,6 +290,19 @@
       "summary": "Next to plain UAC, sudo for Windows and gsudo, and when it is not needed."
     },
     {
+      "path": "docs/hosting.md",
+      "title": "Hosting the monitor",
+      "category": "docs",
+      "tags": [
+        "command-core",
+        "hermes",
+        "hosting",
+        "guide"
+      ],
+      "status": "active",
+      "summary": "How to run it in Command Core, register it in Hermes, and how hosts take over from each other."
+    },
+    {
       "path": "docs/images/",
       "title": "Pictures",
       "category": "docs",
@@ -259,6 +357,19 @@
       ],
       "status": "active",
       "summary": "Installs the skill for Kiro and Hermes."
+    },
+    {
+      "path": "integrations/hermes/install.py",
+      "title": "Hermes registration",
+      "category": "tooling",
+      "tags": [
+        "hermes",
+        "mcp",
+        "installer",
+        "python"
+      ],
+      "status": "active",
+      "summary": "Adds, checks or removes the MCP server entry in the Hermes configuration."
     },
     {
       "path": "kiro.json",
@@ -412,6 +523,30 @@
       ],
       "status": "active",
       "summary": "Create AuthSentinel Start Menu shortcut with AppUserModelID and high-res icon."
+    },
+    {
+      "path": "ui/icon.png",
+      "title": "Command Core icon",
+      "category": "assets",
+      "tags": [
+        "command-core",
+        "icon",
+        "image"
+      ],
+      "status": "active",
+      "summary": "Icon of the app in Command Core."
+    },
+    {
+      "path": "ui/index.mjs",
+      "title": "Command Core page",
+      "category": "product",
+      "tags": [
+        "command-core",
+        "ui",
+        "javascript"
+      ],
+      "status": "active",
+      "summary": "The Auth Sentinel page: health, switches, network check, requests and prompts."
     }
   ]
 }

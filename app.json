@@ -1,0 +1,31 @@
+{
+  "name": "auth-sentinel",
+  "version": "1.5.0",
+  "displayName": "Auth Sentinel",
+  "description": "Shows who asks and why for Windows prompts: administrator rights, Windows Firewall, passkeys and Windows Security. Watches while Command Core runs.",
+  "author": "Purple Industries",
+  "license": "MIT",
+  "iconPath": "ui/icon.png",
+  "defaultEnabled": false,
+  "minCodexCrewVersion": "0.12.0",
+  "tags": ["security", "windows", "uac", "firewall", "passkeys", "approvals"],
+  "backend": {
+    "hooks": {
+      "routes": "backend.routes:register_routes",
+      "on_startup": "backend.routes:startup",
+      "on_shutdown": "backend.routes:shutdown"
+    }
+  },
+  "skills": ["skills/auth-sentinel"],
+  "ui": {
+    "entry": "index.mjs",
+    "pages": [{"route": "/auth-sentinel", "label": "Auth Sentinel", "icon": "Shield", "iconUrl": "icon.png"}]
+  },
+  "permissions": {"api": [], "events": [], "storage": true, "network": false, "memory": "", "spawn": true, "cron": false},
+  "platform": {"os": ["windows"], "arch": [], "requiresDesktopApp": false, "installMode": "server"},
+  "configuration": [
+    "Runs as the signed-in user, without administrator rights. It reads and explains prompts; it never answers one.",
+    "Only one monitor watches at a time. When the tray app runs too, this one stands by and takes over if the tray app ends.",
+    "The approval window itself is installed separately with approval/Install.ps1."
+  ]
+}

@@ -21,11 +21,4 @@ else
     source .venv/bin/activate
 fi
 
-echo "[*] Testing Hermes MCP server protocol..."
-echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' | python -m auth_sentinel.mcp_server
-
-echo ""
-echo "[OK] AuthSentinel successfully installed and registered for Hermes!"
-echo "[OK] Manifest: hermes.json"
-echo "[OK] MCP Server: python -m auth_sentinel.mcp_server"
-echo "========================================================"
+python integrations/hermes/install.py

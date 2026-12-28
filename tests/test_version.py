@@ -10,7 +10,7 @@ from auth_sentinel import __version__
 ROOT = Path(__file__).resolve().parent.parent
 
 
-@pytest.mark.parametrize("name", ["plugin.json", "kiro.json", "hermes.json"])
+@pytest.mark.parametrize("name", ["plugin.json", "kiro.json", "hermes.json", "app.json"])
 def test_manifest_version_matches_the_package(name):
     assert json.loads((ROOT / name).read_text(encoding="utf-8"))["version"] == __version__
 

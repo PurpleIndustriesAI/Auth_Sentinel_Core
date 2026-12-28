@@ -139,7 +139,7 @@ More in [docs/approval_window.md](docs/approval_window.md).
 
 ## The monitor (optional)
 
-The repository also has a small tray app. It notices UAC, Windows Hello, passkey and credential prompts, tells you which
+The repository also has a small tray app. It notices UAC, Windows Firewall, Windows Hello, passkey and credential prompts, tells you which
 app and website Windows names for them, and says when a UAC prompt came **without** an approval window. It keeps a local log
 and never approves, blocks or clicks anything. It needs Python 3.10 or newer:
 
@@ -149,7 +149,8 @@ python -m venv .venv
 .venv\Scripts\pythonw AuthSentinel.pyw
 ```
 
-Commands, the MCP server and its limits: [docs/monitor.md](docs/monitor.md).
+Commands, the MCP server and its limits: [docs/monitor.md](docs/monitor.md). It can also run inside Command Core and answer
+Hermes: [docs/hosting.md](docs/hosting.md).
 
 ## What it does not do
 
@@ -157,7 +158,9 @@ Read this before you rely on it.
 
 - **It explains, Windows decides.** The words come from the program that asks, and a program can lie. A malicious program
   that already runs as you can also draw a window that looks like this one. Read the script when something is unexpected.
-- **It does not intercept other prompts.** An installer you start yourself still shows a bare UAC prompt.
+- **It does not intercept other prompts.** An installer you start yourself still shows a bare UAC prompt, and a program
+  without a firewall rule still makes Windows ask. The monitor names both. Agents can avoid the second one with
+  [Request-NetworkAccess.ps1](docs/approval_window.md#network-access).
 - **Agents follow the rule because they are told to.** It is an instruction, not a block.
 - **The hash covers the script and its attached files,** not other programs the script starts.
 - **Requests and output are plain text on your disk.** Never put passwords or keys in them.
@@ -183,7 +186,7 @@ cannot click Yes on the secure desktop. That is why UAC stays the decision.
 
 ## Status
 
-Version 1.4.1. The automated tests run on Windows for every change and cover the request, the hashes, tampering, single use
+Version 1.5.0. The automated tests run on Windows for every change and cover the request, the hashes, tampering, single use
 and the answers. They cannot press Yes on the secure desktop, so the last step through a real UAC prompt is checked by hand.
 See [CHANGELOG.md](CHANGELOG.md).
 
